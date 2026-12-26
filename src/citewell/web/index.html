@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>citewell</title>
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><img src="/static/icon.svg" alt="" width="26" height="26" /> citewell</h1>
+      <p id="who"></p>
+      <button id="sign-out" type="button" class="quiet" hidden>Sign out</button>
+    </header>
+
+    <form id="sign-in" hidden>
+      <label for="key">API key</label>
+      <div class="row">
+        <input id="key" type="password" autocomplete="off" spellcheck="false" required placeholder="cw_…" />
+        <button>Open workspace</button>
+      </div>
+      <p class="hint">The key stays in this browser tab and is forgotten when you close it.</p>
+      <p id="sign-in-error" class="error" role="alert"></p>
+    </form>
+
+    <main id="workspace" hidden>
+      <aside aria-labelledby="documents-title">
+        <h2 id="documents-title">Documents</h2>
+        <div id="upload" hidden>
+          <input id="files" type="file" multiple accept=".pdf,.docx,.html,.htm,.md,.markdown" />
+          <label for="files">Upload files</label>
+          <p class="hint">PDF, DOCX, HTML or Markdown</p>
+        </div>
+        <p id="upload-error" class="error" role="alert"></p>
+        <ul id="documents"></ul>
+        <p id="no-documents" class="hint" hidden>Nothing here yet.</p>
+      </aside>
+
+      <section aria-label="Question and answer">
+        <p id="stub-note" class="note" hidden>
+          Offline mode: an answer is the best matching sentence, quoted. Claude is not called.
+        </p>
+        <form id="ask">
+          <label for="question">Ask your documents</label>
+          <div class="row">
+            <input id="question" maxlength="2000" minlength="3" required autocomplete="off" />
+            <button id="ask-button">Ask</button>
+          </div>
+        </form>
+        <article id="result" hidden>
+          <h2 id="asked"></h2>
+          <p id="answer" aria-live="polite"></p>
+          <p id="outcome" class="note" role="status" hidden></p>
+          <ol id="citations" aria-label="Sources"></ol>
+          <p id="cost" class="hint"></p>
+        </article>
+      </section>
+
+      <section id="passage" aria-labelledby="passage-title" tabindex="-1" hidden>
+        <div class="bar">
+          <h2 id="passage-title"></h2>
+          <button id="close-passage" type="button" class="quiet">Close</button>
+        </div>
+        <p id="passage-place" class="hint"></p>
+        <p id="passage-before" class="around"></p>
+        <p id="passage-text"></p>
+        <p id="passage-after" class="around"></p>
+      </section>
+    </main>
+  </body>
+</html>

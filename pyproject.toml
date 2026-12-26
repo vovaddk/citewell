@@ -1,0 +1,83 @@
+[project]
+name = "citewell"
+version = "0.1.0"
+description = "Self-hosted question answering over a team's documents, with every citation checked against the stored text"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.20",
+  "anthropic>=2.25",
+  "asyncpg>=0.32",
+  "fastapi>=0.168",
+  "markdown-it-py>=4.4",
+  "numpy>=2.3",
+  "pgvector>=0.5.1",
+  "prometheus-client>=0.27",
+  "pydantic-settings>=2.16",
+  "pypdf>=7.4",
+  "snowballstemmer>=3.2",
+  "sqlalchemy[asyncio]>=2.1.10",
+  "structlog>=26.1",
+  "uvicorn>=0.58",
+]
+
+[project.optional-dependencies]
+# Local embedding model runtime. No PyTorch.
+embeddings = ["onnxruntime>=1.32", "tokenizers>=1.0"]
+# PostgreSQL 16 with pgvector as a Python wheel: the demo and the tests need no Docker.
+local = ["pixeltable-pgserver>=0.7.2"]
+
+[project.scripts]
+citewell = "citewell.cli:main"
+
+[dependency-groups]
+dev = [
+  "citewell[local]",
+  "playwright>=1.66",
+  "pyright>=1.1.414",
+  "pytest>=9.2",
+  "pytest-asyncio>=1.3",
+  "reportlab>=5.2",
+  "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "evals"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "ASYNC", "PT", "RET", "TID", "DTZ"]
+ignore = [
+  "RUF001", "RUF002", "RUF003", # Ukrainian letters are not typos of Latin ones
+  "SIM905", # word lists read better as text than as 200 quoted strings
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/citewell/migrations/versions/**" = ["E501"]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+
+[tool.pyright]
+include = ["src", "tests", "evals"]
+extraPaths = ["src", "evals", "tests"]
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["evals"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: needs PostgreSQL with pgvector (started from a wheel when CITEWELL_TEST_DATABASE_URL is unset)",
+  "browser: drives a headless Chromium",
+  "model: needs the downloaded embedding model",
+]

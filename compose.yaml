@@ -1,0 +1,76 @@
+name: citewell
+
+x-app: &app
+  build: .
+  image: citewell
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  volumes: ["./models:/app/models:ro"]
+  environment: &environment
+    CITEWELL_DATABASE_URL: postgresql+asyncpg://citewell:${POSTGRES_PASSWORD:?set it in .env}@db:5432/citewell
+    CITEWELL_EMBEDDER: ${CITEWELL_EMBEDDER:-e5}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: citewell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citewell -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: citewell migrate
+    mem_limit: 256m
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8093:8093"]
+    mem_limit: 1g
+    environment:
+      <<: *environment
+      CITEWELL_ANSWERS: ${CITEWELL_ANSWERS:-claude}
+      CITEWELL_MODEL: ${CITEWELL_MODEL:-claude-opus-5-6}
+      CITEWELL_EFFORT: ${CITEWELL_EFFORT:-medium}
+      CITEWELL_REFUSAL_FALLBACK: ${CITEWELL_REFUSAL_FALLBACK:-true}
+      CITEWELL_REQUESTS_PER_MINUTE: ${CITEWELL_REQUESTS_PER_MINUTE:-120}
+      CITEWELL_QUESTIONS_PER_MINUTE: ${CITEWELL_QUESTIONS_PER_MINUTE:-10}
+      CITEWELL_METRICS_TOKEN: ${CITEWELL_METRICS_TOKEN:-}
+      # Only the API talks to Claude. The worker, which reads the files, has no key.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request as r; r.urlopen('http://127.0.0.1:8093/readyz', timeout=3)
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    command: citewell worker
+    mem_limit: 1536m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  db:

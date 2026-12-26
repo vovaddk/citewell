@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head><title>Incident response</title><style>body { font-family: sans-serif }</style></head>
+<body>
+<nav><a href="/">Home</a> <a href="/runbooks">Runbooks</a></nav>
+<main>
+<h1>Incident response</h1>
+<p>An incident is anything that stops customers from seeing correct readings, or that puts their data at risk.</p>
+<h2>Severity levels</h2>
+<table>
+<thead><tr><th>Level</th><th>Meaning</th><th>First response</th><th>Updates</th></tr></thead>
+<tbody>
+<tr><td>SEV1</td><td>Most customers affected, or data exposed</td><td>15 minutes, day and night</td><td>every 30 minutes</td></tr>
+<tr><td>SEV2</td><td>One region or one major feature is down</td><td>1 hour, day and night</td><td>every 2 hours</td></tr>
+<tr><td>SEV3</td><td>Minor fault with a workaround</td><td>next working day</td><td>once a day</td></tr>
+</tbody>
+</table>
+<h2>On-call rota</h2>
+<p>Each engineer is on call for one week, from Monday 10:00 to the next Monday 10:00. The weekly allowance is $250, plus $40 for every hour worked at night. Swap shifts in the rota tool, not in chat.</p>
+<h2>Roles during an incident</h2>
+<p>The incident commander makes decisions and does not debug. The scribe keeps the timeline. The communications lead is the only person who writes to customers and to the status page.</p>
+<h2>Escalation</h2>
+<p>If the person on call does not acknowledge a page within 10 minutes, it goes to the backup engineer, and after 10 more minutes to the head of engineering.</p>
+<h2>Data breach</h2>
+<p>If personal data may have leaked, call the data protection officer at once. The supervisory authority must be notified within 72 hours of discovery. Do not delete logs and do not restart affected machines before a snapshot is taken.</p>
+<h2>After the incident</h2>
+<p>A written review is due within five working days of every SEV1 and SEV2. It describes causes, not culprits, and lists no more than five follow-up actions, each with an owner and a date.</p>
+</main>
+<footer>Norvane internal</footer>
+</body>
+</html>
